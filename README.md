@@ -116,6 +116,38 @@ All the translations for this repo will be listed below:
 
 ---
 
+## Jenkins CI Troubleshooting
+
+If your Jenkins pipeline fails with the message below:
+
+```text
+ERROR: Could not find credentials entry with ID 'develop-config'
+```
+
+it means the Jenkins controller cannot resolve that credential ID at runtime. This is typically caused by one of the following:
+
+- The credential does not exist in **Manage Jenkins → Credentials**.
+- The credential exists, but under a different scope/domain than the job can access.
+- The Jenkinsfile references the wrong `credentialsId` value.
+- The pipeline is running in a folder/job context that does not inherit the expected credential.
+
+### Quick checks
+
+1. Open Jenkins credentials and confirm there is an entry with the exact ID: `develop-config`.
+2. Confirm the credential type matches usage in the pipeline step (e.g., secret text vs secret file vs username/password).
+3. Check the Jenkinsfile for `withCredentials` / `credentials(...)` blocks and verify the ID string is correct.
+4. If using folder-scoped credentials, ensure the job is inside the same folder hierarchy.
+
+### Typical fixes
+
+- Create missing credential with ID `develop-config`.
+- Update the Jenkinsfile to use the existing credential ID.
+- Move/copy the credential to a scope visible to the pipeline job.
+
+Keeping credential IDs consistent across environments (`develop`, `staging`, `production`) helps avoid these failures.
+
+---
+
 ## 2. Primitive Types
 
 ### Reference
